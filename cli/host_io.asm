@@ -1,4 +1,4 @@
-// user/gfnt/cli/host_io.asm — Minimal Dual-Arch Linux Syscall I/O Adapter for gfnt-tool & tests
+// user/glyf/cli/host_io.asm — Minimal Dual-Arch Linux Syscall I/O Adapter for glyf-tool & tests
 // Zero libc, 0 bytes emitted on import, contract-proven on sysv_x64 & aapcs64.
 
 import "std/abi/linux.asm" as sys

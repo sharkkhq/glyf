@@ -1,15 +1,15 @@
-// user/gfnt/cli/gfnt_groudon.asm — Native Dual-Arch Groudon OS GFNT v2 Converter & Confined RPC Worker
-// Artifact: /System/Commands/gfnt.gex (100% PIC, Dual-Arch sysv_x64 + aapcs64, --no-simd, --emit gex, Strict W^X)
+// user/glyf/cli/glyf_ruby.asm — Native Dual-Arch Ruby OS GLYF v2 Converter & Confined RPC Worker
+// Artifact: /System/Commands/glyf.exe (100% PIC, Dual-Arch sysv_x64 + aapcs64, --no-simd, --emit gex, Strict W^X)
 //
-// Reuses user/gfnt/core/{format,cff,sfnt,convert}.asm directly with zero duplication.
+// Reuses user/glyf/core/{format,cff,sfnt,convert}.asm directly with zero duplication.
 //
 // Execution Modes (selected automatically by inspecting Slot 3 via SYS_HANDLE_INSPECT):
 //   Mode A — Confined RPC Worker (Slot 3 == OBJ_CHANNEL_END):
-//     Receives one GfntRequest + up to 4 RO VmObj handles via SYS_CHAN_RECV + Port wait (0% idle CPU),
-//     dispatches OP_CONVERT / OP_VERIFY / OP_MERGE, trims & seals produced GFNT v2 packs read-only
-//     (VMO_SEAL_FLAG_READ_ONLY), attenuates handle rights, sends GfntReply back on Slot 3, cleans up, exits 0.
-//   Mode B — Interactive Shell Self-Check (Slot 3 != OBJ_CHANNEL_END, e.g. `run /System/Commands/gfnt.gex`):
-//     Prints architecture, GFNT v2 spec version, supported import formats, and Slot 3..7 confinement self-audit,
+//     Receives one GlyfRequest + up to 4 RO VmObj handles via SYS_CHAN_RECV + Port wait (0% idle CPU),
+//     dispatches OP_CONVERT / OP_VERIFY / OP_MERGE, trims & seals produced GLYF v2 packs read-only
+//     (VMO_SEAL_FLAG_READ_ONLY), attenuates handle rights, sends GlyfReply back on Slot 3, cleans up, exits 0.
+//   Mode B — Interactive Shell Self-Check (Slot 3 != OBJ_CHANNEL_END, e.g. `run /System/Commands/glyf.exe`):
+//     Prints architecture, GLYF v2 spec version, supported import formats, and Slot 3..7 confinement self-audit,
 //     then exits 0.
 
 import "l0/types.asm" as typ
@@ -22,11 +22,11 @@ import "std/hash/crc32c.asm" as crc32c
 import "std/compress/deflate.asm" as deflate
 import "user/lib/system_calls.asm" as usys
 import "user/lib/console_messages.asm" as pcon
-import "user/gfnt/core/format.asm" as fmt
-import "user/gfnt/core/cff.asm" as cff
-import "user/gfnt/core/sfnt.asm" as sfnt
-import "user/gfnt/core/convert.asm" as conv
-import "user/gfnt/core/ipc_proto.asm" as proto
+import "user/glyf/core/format.asm" as fmt
+import "user/glyf/core/cff.asm" as cff
+import "user/glyf/core/sfnt.asm" as sfnt
+import "user/glyf/core/convert.asm" as conv
+import "user/glyf/core/ipc_proto.asm" as proto
 
 if_arch x86
     bits 64
@@ -200,13 +200,13 @@ end
 
 region rodata, alloc, align=8
     if_arch x86
-        msg_banner: byte "[gfnt.gex] Groudon GFNT v2 font converter (arch=x86_64, PIC, W^X, zero-SIMD)\n", 0
+        msg_banner: byte "[glyf.exe] Ruby GLYF v2 font converter (arch=x86_64, PIC, W^X, zero-SIMD)\n", 0
     elseif_arch aarch64
-        msg_banner: byte "[gfnt.gex] Groudon GFNT v2 font converter (arch=aarch64, PIC, W^X, zero-SIMD)\n", 0
+        msg_banner: byte "[glyf.exe] Ruby GLYF v2 font converter (arch=aarch64, PIC, W^X, zero-SIMD)\n", 0
     end
-    msg_formats:    byte "[gfnt.gex] formats: TTF/glyf+GPOS, OTF/CFF, WOFF1 -> GFNT v2 (CRC32C)\n", 0
-    msg_mode:       byte "[gfnt.gex] mode: interactive self-check (Slot 3 ChannelEnd enables confined RPC worker)\n", 0
-    msg_audit:      byte "[gfnt.gex] confinement s3=? s4=? s5=? s6=? s7=?\n", 0
+    msg_formats:    byte "[glyf.exe] formats: TTF/glyf+GPOS, OTF/CFF, WOFF1 -> GLYF v2 (CRC32C)\n", 0
+    msg_mode:       byte "[glyf.exe] mode: interactive self-check (Slot 3 ChannelEnd enables confined RPC worker)\n", 0
+    msg_audit:      byte "[glyf.exe] confinement s3=? s4=? s5=? s6=? s7=?\n", 0
 
     align 8
     emit crc32c.rodata
@@ -421,7 +421,7 @@ region text, exec, align=16
             .recv_try:
                 addr_stack @t0, frame.desc
                 mem64[t0 + ipc.ChanMsgDesc.bytes_ptr] = req_p
-                t1 = proto.GfntRequest.SIZE
+                t1 = proto.GlyfRequest.SIZE
                 mem32[t0 + ipc.ChanMsgDesc.bytes_len] = t1:32
                 mem64[t0 + ipc.ChanMsgDesc.handles_ptr] = h_p
                 t1 = proto.MAX_MERGE_INPUTS
@@ -455,7 +455,7 @@ region text, exec, align=16
                 // Always re-attempt recv before checking peer_closed so a message sent right before close is received.
                 addr_stack @t0, frame.desc
                 mem64[t0 + ipc.ChanMsgDesc.bytes_ptr] = req_p
-                t1 = proto.GfntRequest.SIZE
+                t1 = proto.GlyfRequest.SIZE
                 mem32[t0 + ipc.ChanMsgDesc.bytes_len] = t1:32
                 mem64[t0 + ipc.ChanMsgDesc.handles_ptr] = h_p
                 t1 = proto.MAX_MERGE_INPUTS
@@ -520,7 +520,7 @@ region text, exec, align=16
             .send_try:
                 addr_stack @t0, frame.desc
                 mem64[t0 + ipc.ChanMsgDesc.bytes_ptr] = rep_p
-                t1 = proto.GfntReply.SIZE
+                t1 = proto.GlyfReply.SIZE
                 mem32[t0 + ipc.ChanMsgDesc.bytes_len] = t1:32
                 if dup_h ~= 0 then
                     addr_stack @a0, frame.grant
@@ -595,17 +595,17 @@ region text, exec, align=16
             let ch_h @ abi.s0, st_code @ abi.s1
             let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2
             let t0 @ abi.t0, t1 @ abi.t1
-            frame save abi.lr, abi.s0, abi.s1, locals(rep: u8[proto.GfntReply.SIZE]), align 16
+            frame save abi.lr, abi.s0, abi.s1, locals(rep: u8[proto.GlyfReply.SIZE]), align 16
                 ch_h := a0
                 st_code := a1
                 addr_stack @a0, frame.rep
-                a1 = proto.GfntReply.SIZE
+                a1 = proto.GlyfReply.SIZE
                 invoke conv.zero_bytes
 
                 addr_stack @t0, frame.rep
-                movi @t1, proto.GFNT_MAGIC
-                mem32[t0 + proto.GfntReply.magic] = t1:32
-                mem32[t0 + proto.GfntReply.status] = st_code:32
+                movi @t1, proto.GLYF_MAGIC
+                mem32[t0 + proto.GlyfReply.magic] = t1:32
+                mem32[t0 + proto.GlyfReply.status] = st_code:32
 
                 a0 := ch_h
                 a1 := t0
@@ -617,14 +617,14 @@ region text, exec, align=16
 
     // publish_output_vmo(arg0=channel_h, arg1=work_vmo, arg2=work_va, arg3=work_sz, arg4=out_bytes)
     // Takes ownership of (work_vmo, work_va, work_sz), trims into exact page-sized VmObj when smaller,
-    // unmaps all RW mappings, seals immutable RO (VMO_SEAL_FLAG_READ_ONLY), and sends GfntReply + RO VmObj.
+    // unmaps all RW mappings, seals immutable RO (VMO_SEAL_FLAG_READ_ONLY), and sends GlyfReply + RO VmObj.
     align 4
     publish_output_vmo:
         do
             let ch_h @ abi.s0, work_vmo @ abi.s1, work_va @ abi.s2, work_sz @ abi.s3, out_bytes @ abi.s4
             let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
             let r0 @ abi.ret0, r1 @ abi.ret1, t0 @ abi.t0, t1 @ abi.t1
-            frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(rep: u8[proto.GfntReply.SIZE], final_vmo: u64, final_va: u64, exact_sz: u64, face_cnt: u64, pack_crc: u64), align 16
+            frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(rep: u8[proto.GlyfReply.SIZE], final_vmo: u64, final_va: u64, exact_sz: u64, face_cnt: u64, pack_crc: u64), align 16
                 ch_h := a0
                 work_vmo := a1
                 work_va := a2
@@ -657,7 +657,7 @@ region text, exec, align=16
                     goto .done
                 end
 
-                // Extract verified face_count and crc32c from produced GFNT FileHeader
+                // Extract verified face_count and crc32c from produced GLYF FileHeader
                 t0 = mem16[work_va + fmt.FileHeader.face_count]
                 mem64[stack + frame.face_cnt] = t0
                 t1:32 = mem32[work_va + fmt.FileHeader.crc32c]
@@ -748,21 +748,21 @@ region text, exec, align=16
                     goto .done
                 end
 
-                // Build GfntReply and send with attenuated RO VmObj handle
+                // Build GlyfReply and send with attenuated RO VmObj handle
                 addr_stack @a0, frame.rep
-                a1 = proto.GfntReply.SIZE
+                a1 = proto.GlyfReply.SIZE
                 invoke conv.zero_bytes
 
                 addr_stack @t0, frame.rep
-                movi @t1, proto.GFNT_MAGIC
-                mem32[t0 + proto.GfntReply.magic] = t1:32
+                movi @t1, proto.GLYF_MAGIC
+                mem32[t0 + proto.GlyfReply.magic] = t1:32
                 t1 = fmt.OK
-                mem32[t0 + proto.GfntReply.status] = t1:32
-                mem64[t0 + proto.GfntReply.out_len] = out_bytes
+                mem32[t0 + proto.GlyfReply.status] = t1:32
+                mem64[t0 + proto.GlyfReply.out_len] = out_bytes
                 t1 = mem64[stack + frame.face_cnt]
-                mem32[t0 + proto.GfntReply.face_count] = t1:32
+                mem32[t0 + proto.GlyfReply.face_count] = t1:32
                 t1 = mem64[stack + frame.pack_crc]
-                mem32[t0 + proto.GfntReply.crc32c] = t1:32
+                mem32[t0 + proto.GlyfReply.crc32c] = t1:32
 
                 a0 := ch_h
                 a1 := t0
@@ -893,14 +893,14 @@ region text, exec, align=16
                 t1 = mem64[stack + frame.scr_sz]
                 mem64[t0 + conv.ConvertParams.scratch_cap] = t1
 
-                // Copy ConvertOptions from GfntRequest (family/style left 0 -> auto-extract from name table)
-                t1 = mem16[req_p + proto.GfntRequest.repertoire]
+                // Copy ConvertOptions from GlyfRequest (family/style left 0 -> auto-extract from name table)
+                t1 = mem16[req_p + proto.GlyfRequest.repertoire]
                 mem32[t0 + conv.ConvertParams.options + conv.ConvertOptions.repertoire] = t1:32
-                t1 = mem8[req_p + proto.GfntRequest.role]
+                t1 = mem8[req_p + proto.GlyfRequest.role]
                 mem8[t0 + conv.ConvertParams.options + conv.ConvertOptions.role] = t1
-                t1 = mem8[req_p + proto.GfntRequest.slant]
+                t1 = mem8[req_p + proto.GlyfRequest.slant]
                 mem8[t0 + conv.ConvertParams.options + conv.ConvertOptions.slant] = t1
-                t1 = mem16[req_p + proto.GfntRequest.weight]
+                t1 = mem16[req_p + proto.GlyfRequest.weight]
                 mem16[t0 + conv.ConvertParams.options + conv.ConvertOptions.weight] = t1
 
                 a0 := t0
@@ -924,7 +924,7 @@ region text, exec, align=16
                     goto .done
                 end
 
-                // 5. Trim, seal RO, and send GfntReply + attenuated RO out_vmo
+                // 5. Trim, seal RO, and send GlyfReply + attenuated RO out_vmo
                 addr_stack @t0, frame.params
                 a4 = mem64[t0 + conv.ConvertParams.out_bytes]
                 a0 := ch_h
@@ -944,7 +944,7 @@ region text, exec, align=16
             let ch_h @ abi.s0, in_va @ abi.s1, in_len @ abi.s2, pack_crc @ abi.s3, face_cnt @ abi.s4
             let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2
             let r0 @ abi.ret0, t0 @ abi.t0, t1 @ abi.t1
-            frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(rep: u8[proto.GfntReply.SIZE]), align 16
+            frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(rep: u8[proto.GlyfReply.SIZE]), align 16
                 ch_h := a0
                 in_va := a1
                 in_len := a2
@@ -972,16 +972,16 @@ region text, exec, align=16
                 end
 
                 addr_stack @a0, frame.rep
-                a1 = proto.GfntReply.SIZE
+                a1 = proto.GlyfReply.SIZE
                 invoke conv.zero_bytes
 
                 addr_stack @t0, frame.rep
-                movi @t1, proto.GFNT_MAGIC
-                mem32[t0 + proto.GfntReply.magic] = t1:32
+                movi @t1, proto.GLYF_MAGIC
+                mem32[t0 + proto.GlyfReply.magic] = t1:32
                 t1 = fmt.OK
-                mem32[t0 + proto.GfntReply.status] = t1:32
-                mem32[t0 + proto.GfntReply.face_count] = face_cnt:32
-                mem32[t0 + proto.GfntReply.crc32c] = pack_crc:32
+                mem32[t0 + proto.GlyfReply.status] = t1:32
+                mem32[t0 + proto.GlyfReply.face_count] = face_cnt:32
+                mem32[t0 + proto.GlyfReply.crc32c] = pack_crc:32
 
                 a0 := ch_h
                 a1 := t0
@@ -1084,9 +1084,9 @@ region text, exec, align=16
         end
 
     // handle_convert_system(arg0=channel_h, arg1=req_ptr, arg2=in0_va, arg3=in0_len, arg4=in1_va, arg5=in1_len)
-    // Input 0: raw .ttf/.otf/.woff OR already-compiled GFNT v2 pack.
-    // Input 1: verified RO default 5-face system GFNT v2 pack.
-    // Produces a canonical 5-face sealed RO GFNT v2 pack via conv.synthesize_system_pack.
+    // Input 0: raw .ttf/.otf/.woff OR already-compiled GLYF v2 pack.
+    // Input 1: verified RO default 5-face system GLYF v2 pack.
+    // Produces a canonical 5-face sealed RO GLYF v2 pack via conv.synthesize_system_pack.
     align 4
     handle_convert_system:
         do
@@ -1113,10 +1113,10 @@ region text, exec, align=16
                 mem64[stack + frame.cust_va] = t0
                 mem64[stack + frame.cust_len] = t0
 
-                // 1. Check whether input 0 is already a GFNT v2 pack ("GFNT" LE at +0)
+                // 1. Check whether input 0 is already a GLYF v2 pack ("GLYF" LE at +0)
                 if in0_len >=u fmt.FILE_HEADER_SIZE then
                     t0:32 = mem32[in0_va + 0]
-                    movi @t1, proto.GFNT_MAGIC
+                    movi @t1, proto.GLYF_MAGIC
                     if t0:32 == t1:32 then
                         a0 := in0_va
                         a1 := in0_len
@@ -1133,7 +1133,7 @@ region text, exec, align=16
                     end
                 end
 
-                // 2. Otherwise convert raw TTF/OTF/WOFF1 -> temporary single-face GFNT v2 pack
+                // 2. Otherwise convert raw TTF/OTF/WOFF1 -> temporary single-face GLYF v2 pack
                 a0 := in0_len
                 movi @t0, SCRATCH_MIN_BYTES
                 a0 += t0
@@ -1227,13 +1227,13 @@ region text, exec, align=16
                 t1 = mem64[stack + frame.scr_sz]
                 mem64[t0 + conv.ConvertParams.scratch_cap] = t1
 
-                t1 = mem16[req_p + proto.GfntRequest.repertoire]
+                t1 = mem16[req_p + proto.GlyfRequest.repertoire]
                 mem32[t0 + conv.ConvertParams.options + conv.ConvertOptions.repertoire] = t1:32
-                t1 = mem8[req_p + proto.GfntRequest.role]
+                t1 = mem8[req_p + proto.GlyfRequest.role]
                 mem8[t0 + conv.ConvertParams.options + conv.ConvertOptions.role] = t1
-                t1 = mem8[req_p + proto.GfntRequest.slant]
+                t1 = mem8[req_p + proto.GlyfRequest.slant]
                 mem8[t0 + conv.ConvertParams.options + conv.ConvertOptions.slant] = t1
-                t1 = mem16[req_p + proto.GfntRequest.weight]
+                t1 = mem16[req_p + proto.GlyfRequest.weight]
                 mem16[t0 + conv.ConvertParams.options + conv.ConvertOptions.weight] = t1
 
                 a0 := t0
@@ -1340,14 +1340,14 @@ region text, exec, align=16
                 mem64[t0 + conv.SystemPackParams.dst] = t1
                 t1 = mem64[stack + frame.out_sz]
                 mem64[t0 + conv.SystemPackParams.dst_cap] = t1
-                t1 = mem8[req_p + proto.GfntRequest.role]
+                t1 = mem8[req_p + proto.GlyfRequest.role]
                 mem8[t0 + conv.SystemPackParams.role_hint] = t1
 
                 a0 := t0
                 invoke conv.synthesize_system_pack
                 mem64[stack + frame.st_save] = r0
 
-                // 5. Release temporary converted GFNT buffer immediately before trimming/sealing
+                // 5. Release temporary converted GLYF buffer immediately before trimming/sealing
                 a0 = mem64[stack + frame.tmp_vmo]
                 a1 = mem64[stack + frame.tmp_va]
                 a2 = mem64[stack + frame.tmp_sz]
@@ -1369,7 +1369,7 @@ region text, exec, align=16
                     goto .done
                 end
 
-                // 6. Trim, seal RO, and send GfntReply + attenuated RO out_vmo
+                // 6. Trim, seal RO, and send GlyfReply + attenuated RO out_vmo
                 addr_stack @t0, frame.sparams
                 a4 = mem64[t0 + conv.SystemPackParams.out_bytes]
                 a0 := ch_h
@@ -1382,15 +1382,15 @@ region text, exec, align=16
             ret
         end
 
-    // run_worker() — Mode A: Confined single-shot RPC worker on HANDLE_GFNT_CTL (Slot 3)
+    // run_worker() — Mode A: Confined single-shot RPC worker on HANDLE_GLYF_CTL (Slot 3)
     align 4
     run_worker:
         do
             let ch_h @ abi.s0, rx_hcnt @ abi.s1, op @ abi.s2, idx @ abi.s3, err_code @ abi.s4
             let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
             let r0 @ abi.ret0, r1 @ abi.ret1, t0 @ abi.t0, t1 @ abi.t1
-            frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(req: u8[proto.GfntRequest.SIZE], rx_h: u64[proto.MAX_MERGE_INPUTS], in_va: u64[proto.MAX_MERGE_INPUTS], in_aln: u64[proto.MAX_MERGE_INPUTS], in_len: u64[proto.MAX_MERGE_INPUTS]), align 16
-                movi @ch_h, proto.HANDLE_GFNT_CTL
+            frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(req: u8[proto.GlyfRequest.SIZE], rx_h: u64[proto.MAX_MERGE_INPUTS], in_va: u64[proto.MAX_MERGE_INPUTS], in_aln: u64[proto.MAX_MERGE_INPUTS], in_len: u64[proto.MAX_MERGE_INPUTS]), align 16
+                movi @ch_h, proto.HANDLE_GLYF_CTL
                 rx_hcnt = 0
 
                 // Zero tracking arrays so cleanup path is always safe
@@ -1407,7 +1407,7 @@ region text, exec, align=16
                 a1 = proto.MAX_MERGE_INPUTS * 8
                 invoke conv.zero_bytes
 
-                // 1. Receive one GfntRequest + up to 4 VmObj handles
+                // 1. Receive one GlyfRequest + up to 4 VmObj handles
                 a0 := ch_h
                 addr_stack @a1, frame.req
                 addr_stack @a2, frame.rx_h
@@ -1432,36 +1432,36 @@ region text, exec, align=16
                 rx_hcnt >>= 32
 
                 // 2. Validate request size, magic, flags, opcode, handle count, and field bounds
-                if t0 ~= proto.GfntRequest.SIZE then
+                if t0 ~= proto.GlyfRequest.SIZE then
                     err_code = fmt.ERR_INVALID_ARG
                     goto .reply_err
                 end
 
                 addr_stack @t0, frame.req
-                t1:32 = mem32[t0 + proto.GfntRequest.magic]
-                movi @a0, proto.GFNT_MAGIC
+                t1:32 = mem32[t0 + proto.GlyfRequest.magic]
+                movi @a0, proto.GLYF_MAGIC
                 if t1 ~= a0 then
                     err_code = fmt.ERR_BAD_MAGIC
                     goto .reply_err
                 end
 
-                t1:32 = mem32[t0 + proto.GfntRequest.flags]
+                t1:32 = mem32[t0 + proto.GlyfRequest.flags]
                 if t1 ~= 0 then
                     err_code = fmt.ERR_INVALID_ARG
                     goto .reply_err
                 end
 
-                op = mem16[t0 + proto.GfntRequest.op]
+                op = mem16[t0 + proto.GlyfRequest.op]
 
                 // Snapshot in_len0..3 into frame.in_len[0..3]
                 addr_stack @t1, frame.in_len
-                a0 = mem64[t0 + proto.GfntRequest.in_len0]
+                a0 = mem64[t0 + proto.GlyfRequest.in_len0]
                 mem64[t1 + 0] = a0
-                a0 = mem64[t0 + proto.GfntRequest.in_len1]
+                a0 = mem64[t0 + proto.GlyfRequest.in_len1]
                 mem64[t1 + 8] = a0
-                a0 = mem64[t0 + proto.GfntRequest.in_len2]
+                a0 = mem64[t0 + proto.GlyfRequest.in_len2]
                 mem64[t1 + 16] = a0
-                a0 = mem64[t0 + proto.GfntRequest.in_len3]
+                a0 = mem64[t0 + proto.GlyfRequest.in_len3]
                 mem64[t1 + 24] = a0
 
                 if op == proto.OP_CONVERT then
@@ -1470,26 +1470,26 @@ region text, exec, align=16
                         goto .reply_err
                     end
                     // Validate ConvertOptions fields
-                    a0 = mem16[t0 + proto.GfntRequest.repertoire]
+                    a0 = mem16[t0 + proto.GlyfRequest.repertoire]
                     if a0 >u conv.REP_SYSTEM_UI then
                         err_code = fmt.ERR_INVALID_ARG
                         goto .reply_err
                     end
-                    a0 = mem8[t0 + proto.GfntRequest.role]
+                    a0 = mem8[t0 + proto.GlyfRequest.role]
                     if a0 ~= conv.ROLE_AUTO then
                         if a0 >u fmt.ROLE_MAX then
                             err_code = fmt.ERR_INVALID_ARG
                             goto .reply_err
                         end
                     end
-                    a0 = mem8[t0 + proto.GfntRequest.slant]
+                    a0 = mem8[t0 + proto.GlyfRequest.slant]
                     if a0 ~= conv.SLANT_AUTO then
                         if a0 >u fmt.SLANT_MAX then
                             err_code = fmt.ERR_INVALID_ARG
                             goto .reply_err
                         end
                     end
-                    a0 = mem16[t0 + proto.GfntRequest.weight]
+                    a0 = mem16[t0 + proto.GlyfRequest.weight]
                     if a0 ~= conv.WEIGHT_AUTO then
                         if a0 <u fmt.MIN_WEIGHT then
                             err_code = fmt.ERR_INVALID_ARG
@@ -1519,26 +1519,26 @@ region text, exec, align=16
                         err_code = fmt.ERR_INVALID_ARG
                         goto .reply_err
                     end
-                    a0 = mem16[t0 + proto.GfntRequest.repertoire]
+                    a0 = mem16[t0 + proto.GlyfRequest.repertoire]
                     if a0 >u conv.REP_SYSTEM_UI then
                         err_code = fmt.ERR_INVALID_ARG
                         goto .reply_err
                     end
-                    a0 = mem8[t0 + proto.GfntRequest.role]
+                    a0 = mem8[t0 + proto.GlyfRequest.role]
                     if a0 ~= conv.ROLE_AUTO then
                         if a0 >u fmt.ROLE_MAX then
                             err_code = fmt.ERR_INVALID_ARG
                             goto .reply_err
                         end
                     end
-                    a0 = mem8[t0 + proto.GfntRequest.slant]
+                    a0 = mem8[t0 + proto.GlyfRequest.slant]
                     if a0 ~= conv.SLANT_AUTO then
                         if a0 >u fmt.SLANT_MAX then
                             err_code = fmt.ERR_INVALID_ARG
                             goto .reply_err
                         end
                     end
-                    a0 = mem16[t0 + proto.GfntRequest.weight]
+                    a0 = mem16[t0 + proto.GlyfRequest.weight]
                     if a0 ~= conv.WEIGHT_AUTO then
                         if a0 <u fmt.MIN_WEIGHT then
                             err_code = fmt.ERR_INVALID_ARG
@@ -1838,7 +1838,7 @@ region text, exec, align=16
                 addr @a0, msg_mode
                 invoke write_console_cstr
 
-                // Copy audit template "[gfnt.gex] confinement s3=? s4=? s5=? s6=? s7=?\n"
+                // Copy audit template "[glyf.exe] confinement s3=? s4=? s5=? s6=? s7=?\n"
                 // '?' offsets are 26, 31, 36, 41, 46 (= 26 + i * 5)
                 addr @t0, msg_audit
                 addr_stack @t1, frame.audit_buf
@@ -1883,9 +1883,9 @@ region text, exec, align=16
             let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
             let r0 @ abi.ret0, r1 @ abi.ret1
 
-            // Probe Slot 3 (HANDLE_GFNT_CTL): ChannelEnd -> Mode A (RPC worker), else Mode B (self-check)
+            // Probe Slot 3 (HANDLE_GLYF_CTL): ChannelEnd -> Mode A (RPC worker), else Mode B (self-check)
             a0 = sc.SYS_HANDLE_INSPECT
-            movi @a1, proto.HANDLE_GFNT_CTL
+            movi @a1, proto.HANDLE_GLYF_CTL
             a2 = 0
             a3 = 0
             a4 = 0
@@ -1920,7 +1920,7 @@ region text, exec, align=16
             goto .spin
         end
 
-    // Emit shared runtime & GFNT v2 core modules (zero duplication)
+    // Emit shared runtime & GLYF v2 core modules (zero duplication)
     emit usys.text
     emit crc32c.text
     emit deflate.text

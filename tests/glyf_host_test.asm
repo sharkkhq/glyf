@@ -1,17 +1,17 @@
-// user/gfnt/tests/gfnt_host_test.asm — Native Linux x86_64 Host Test Suite (`build/gfnt_host_test`)
-// Build: ../kyogre/kyogre build --target sysv_x64 -I . -o build/gfnt_host_test user/gfnt/tests/gfnt_host_test.asm
+// user/glyf/tests/glyf_host_test.asm — Native Linux x86_64 Host Test Suite (`build/glyf_host_test`)
+// Build: .kyogre-pinned/kyogre build --target sysv_x64 -I . -o build/glyf_host_test user/glyf/tests/glyf_host_test.asm
 
 org 0x400000
 
 import "std/abi/elf64.asm" as elf
 import "std/hash/crc32c.asm" as crc32c
 import "std/compress/deflate.asm" as deflate
-import "user/gfnt/core/format.asm" as fmt
-import "user/gfnt/core/cff.asm" as cff
-import "user/gfnt/core/sfnt.asm" as sfnt
-import "user/gfnt/core/convert.asm" as conv
-import "user/gfnt/cli/host_io.asm" as io
-import "user/gfnt/tests/test_core.asm" as tests
+import "user/glyf/core/format.asm" as fmt
+import "user/glyf/core/cff.asm" as cff
+import "user/glyf/core/sfnt.asm" as sfnt
+import "user/glyf/core/convert.asm" as conv
+import "user/glyf/cli/host_io.asm" as io
+import "user/glyf/tests/test_core.asm" as tests
 
 IN_CAP      = 16 * 1024 * 1024
 OUT_CAP     = 16 * 1024 * 1024

@@ -1,11 +1,11 @@
-// user/gfnt/tests/test_core.hydro — Comprehensive Self-Contained Host Verification Suite for user/gfnt/
-// Compiled by: ../kyogre/hydro compile -t portable -I . user/gfnt/tests/test_core.hydro -o user/gfnt/tests/test_core.asm
+// user/glyf/tests/test_core.hydro — Comprehensive Self-Contained Host Verification Suite for user/glyf/
+// Compiled by: .kyogre-pinned/hydro compile -t portable -I . user/glyf/tests/test_core.hydro -o user/glyf/tests/test_core.asm
 
 import "std/compress/deflate.asm" as deflate
-import "user/gfnt/core/format.hydro" as fmt
-import "user/gfnt/core/sfnt.hydro" as sfnt
-import "user/gfnt/core/convert.hydro" as conv
-import "user/gfnt/cli/host_io.asm" as io
+import "user/glyf/core/format.hydro" as fmt
+import "user/glyf/core/sfnt.hydro" as sfnt
+import "user/glyf/core/convert.hydro" as conv
+import "user/glyf/cli/host_io.asm" as io
 
 export struct TestBuffers
     in_buf:      *u8
@@ -505,11 +505,11 @@ region text
     function test_system_five_fonts(tr: *TestRunner)
         local b: *TestBuffers = tr.bufs
         local paths: [5]*const u8
-        paths[0] = "assets/rayquaza/fonts/Inter-Regular.ttf"
-        paths[1] = "assets/rayquaza/fonts/Inter-Medium.ttf"
-        paths[2] = "assets/rayquaza/fonts/Inter-SemiBold.ttf"
-        paths[3] = "assets/rayquaza/fonts/Inter-Bold.ttf"
-        paths[4] = "assets/rayquaza/fonts/RobotoMono-Regular.ttf"
+        paths[0] = "assets/emerald/fonts/Inter-Regular.ttf"
+        paths[1] = "assets/emerald/fonts/Inter-Medium.ttf"
+        paths[2] = "assets/emerald/fonts/Inter-SemiBold.ttf"
+        paths[3] = "assets/emerald/fonts/Inter-Bold.ttf"
+        paths[4] = "assets/emerald/fonts/RobotoMono-Regular.ttf"
 
         local roles: [5]u8
         roles[0] = fmt.ROLE_SANS
@@ -626,7 +626,7 @@ region text
             print_str("\n")
         end
 
-        report(tr, ok, "1. 5 real system TTFs -> UI GFNT v2 merge, verify, metrics & GPOS kerning (AV/To/Wa/ry)")
+        report(tr, ok, "1. 5 real system TTFs -> UI GLYF v2 merge, verify, metrics & GPOS kerning (AV/To/Wa/ry)")
     end
 
     // ========================================================================
@@ -636,7 +636,7 @@ region text
     function test_inter_full_unicode(tr: *TestRunner)
         local b: *TestBuffers = tr.bufs
         local ok: bool = true
-        local rlen: i64 = io.read_entire_file("assets/rayquaza/fonts/Inter-Regular.ttf", b.in_buf, b.in_cap)
+        local rlen: i64 = io.read_entire_file("assets/emerald/fonts/Inter-Regular.ttf", b.in_buf, b.in_cap)
         if rlen <= 0 then
             report(tr, false, "2. Inter-Regular --all full Unicode conversion")
             return
@@ -814,7 +814,7 @@ region text
 
         // Also test WOFF1 roundtrip on real Inter-Regular.ttf!
         if ok then
-            local rlen: i64 = io.read_entire_file("assets/rayquaza/fonts/Inter-Regular.ttf", b.pool_buf, b.pool_cap)
+            local rlen: i64 = io.read_entire_file("assets/emerald/fonts/Inter-Regular.ttf", b.pool_buf, b.pool_cap)
             if rlen <= 0 then
                 ok = false
             else
@@ -844,7 +844,7 @@ region text
             end
         end
 
-        report(tr, ok, "4. WOFF 1.0 zlib unpack (embedded CFF + real Inter-Regular.ttf) -> bit-identical GFNT v2")
+        report(tr, ok, "4. WOFF 1.0 zlib unpack (embedded CFF + real Inter-Regular.ttf) -> bit-identical GLYF v2")
     end
 
     // ========================================================================
@@ -898,7 +898,7 @@ region text
         local b: *TestBuffers = tr.bufs
         local ok: bool = true
 
-        // First produce a valid GFNT in out_buf to mutate for verify_pack tests
+        // First produce a valid GLYF in out_buf to mutate for verify_pack tests
         local otf_len: u64 = build_minimal_cff_otf(b.in_buf, b.in_cap)
         local cp: conv.ConvertParams
         cp.src = b.in_buf as *const u8
@@ -1096,7 +1096,7 @@ region text
     end
 
     // ========================================================================
-    // Test 8: Regression — Strict Monotonic & Non-Overlapping GFNT Layouts
+    // Test 8: Regression — Strict Monotonic & Non-Overlapping GLYF Layouts
     // ========================================================================
 
     function test_regression_monotonic_layout(tr: *TestRunner)
@@ -1315,7 +1315,7 @@ region text
         local ok: bool = true
 
         // 10a. Reading a ~411 KB file into a 128-byte buffer MUST return -1 (never silently truncate!)
-        local r_over: i64 = io.read_entire_file("assets/rayquaza/fonts/Inter-Regular.ttf", b.in_buf, 128)
+        local r_over: i64 = io.read_entire_file("assets/emerald/fonts/Inter-Regular.ttf", b.in_buf, 128)
         if r_over ~= -1 then
             ok = false
         end
@@ -1327,11 +1327,11 @@ region text
             exact_data[ei] = (ei + 65) as u8
             ei += 1
         end
-        if io.write_entire_file("/tmp/opencode/gfnt_test_exact16.bin", &exact_data[0], 16) < 0 then
+        if io.write_entire_file("/tmp/opencode/glyf_test_exact16.bin", &exact_data[0], 16) < 0 then
             ok = false
         else
-            local r_eq: i64 = io.read_entire_file("/tmp/opencode/gfnt_test_exact16.bin", b.in_buf, 16)
-            local r_short: i64 = io.read_entire_file("/tmp/opencode/gfnt_test_exact16.bin", b.in_buf, 15)
+            local r_eq: i64 = io.read_entire_file("/tmp/opencode/glyf_test_exact16.bin", b.in_buf, 16)
+            local r_short: i64 = io.read_entire_file("/tmp/opencode/glyf_test_exact16.bin", b.in_buf, 15)
             if r_eq ~= 16 or r_short ~= -1 then
                 ok = false
             end
@@ -1397,14 +1397,14 @@ region text
         local ok: bool = true
 
         // Load canonical 5-face default pack into pool_buf
-        local def_rlen: i64 = io.read_entire_file("assets/rayquaza/fonts/fonts.gfnt", b.pool_buf, b.pool_cap)
+        local def_rlen: i64 = io.read_entire_file("assets/emerald/fonts/fonts.glyf", b.pool_buf, b.pool_cap)
         if def_rlen <= 0 then
-            report(tr, false, "11. synthesize_system_pack (default fonts.gfnt missing)")
+            report(tr, false, "11. synthesize_system_pack (default fonts.glyf missing)")
             return
         end
         local def_len: u64 = def_rlen as u64
 
-        // Build 1-face custom Sans GFNT ("MiniCFF") into out_buf
+        // Build 1-face custom Sans GLYF ("MiniCFF") into out_buf
         local otf_len: u64 = build_minimal_cff_otf(b.in_buf, b.in_cap)
         local cp: conv.ConvertParams
         cp.src = b.in_buf as *const u8
@@ -1463,8 +1463,8 @@ region text
             end
         end
 
-        // Build 1-face custom Mono GFNT ("CustomMono") from real RobotoMono-Regular.ttf into out_buf
-        local mono_rlen: i64 = io.read_entire_file("assets/rayquaza/fonts/RobotoMono-Regular.ttf", b.in_buf, b.in_cap)
+        // Build 1-face custom Mono GLYF ("CustomMono") from real RobotoMono-Regular.ttf into out_buf
+        local mono_rlen: i64 = io.read_entire_file("assets/emerald/fonts/RobotoMono-Regular.ttf", b.in_buf, b.in_cap)
         if mono_rlen <= 0 then
             ok = false
         else
@@ -1537,11 +1537,11 @@ region text
             if conv.synthesize_system_pack(&sp) ~= fmt.ERR_BUFFER_TOO_SMALL then ok = false end
         end
 
-        report(tr, ok, "11. synthesize_system_pack: 1-face Sans/Mono/Auto -> 5-face canonical GFNT v2 + negative checks")
+        report(tr, ok, "11. synthesize_system_pack: 1-face Sans/Mono/Auto -> 5-face canonical GLYF v2 + negative checks")
     end
 
     export function run_all_tests(bufs: *TestBuffers): u64
-        print_str("=== GFNT v2 Freestanding Library & Converter Host Test Suite ===\n")
+        print_str("=== GLYF v2 Freestanding Library & Converter Host Test Suite ===\n")
         local tr: TestRunner
         tr.passed = 0
         tr.failed = 0

@@ -1,10 +1,10 @@
-// user/gfnt/cli/cli_core.hydro — Freestanding Dual-Arch CLI Logic for gfnt-tool
+// user/glyf/cli/cli_core.hydro — Freestanding Dual-Arch CLI Logic for glyf-tool
 // Subcommands: convert, merge, info, verify, build-system
-// Compiled by: ../kyogre/hydro compile -t portable -I . user/gfnt/cli/cli_core.hydro -o user/gfnt/cli/cli_core.asm
+// Compiled by: .kyogre-pinned/hydro compile -t portable -I . user/glyf/cli/cli_core.hydro -o user/glyf/cli/cli_core.asm
 
-import "user/gfnt/core/format.hydro" as fmt
-import "user/gfnt/core/convert.hydro" as conv
-import "user/gfnt/cli/host_io.asm" as io
+import "user/glyf/core/format.hydro" as fmt
+import "user/glyf/core/convert.hydro" as conv
+import "user/glyf/cli/host_io.asm" as io
 
 export struct CliBuffers
     in_buf:      *u8
@@ -202,13 +202,13 @@ region text
     end
 
     function print_usage()
-        out_cstr(2, "Usage: gfnt-tool <command> [args...]\n")
+        out_cstr(2, "Usage: glyf-tool <command> [args...]\n")
         out_cstr(2, "Commands:\n")
-        out_cstr(2, "  convert <in.ttf|otf|woff> <out.gfnt> [--role sans|serif|mono|display|symbol] [--weight N] [--slant upright|italic|oblique] [--all | --ui]\n")
-        out_cstr(2, "  merge <out.gfnt> <in1.gfnt> [in2.gfnt ...]\n")
-        out_cstr(2, "  info <in.gfnt>\n")
-        out_cstr(2, "  verify <in.gfnt>\n")
-        out_cstr(2, "  build-system <out.gfnt> <regular.ttf> <medium.ttf> <semibold.ttf> <bold.ttf> <mono.ttf>\n")
+        out_cstr(2, "  convert <in.ttf|otf|woff> <out.glyf> [--role sans|serif|mono|display|symbol] [--weight N] [--slant upright|italic|oblique] [--all | --ui]\n")
+        out_cstr(2, "  merge <out.glyf> <in1.glyf> [in2.glyf ...]\n")
+        out_cstr(2, "  info <in.glyf>\n")
+        out_cstr(2, "  verify <in.glyf>\n")
+        out_cstr(2, "  build-system <out.glyf> <regular.ttf> <medium.ttf> <semibold.ttf> <bold.ttf> <mono.ttf>\n")
     end
 
     // ========================================================================
@@ -448,7 +448,7 @@ region text
         local faces: u64 = read_u16_le(bufs.in_buf as *const u8, 6) as u64
         out_cstr(1, "OK: ")
         out_cstr(1, in_path)
-        out_cstr(1, " valid GFNT v2 (")
+        out_cstr(1, " valid GLYF v2 (")
         out_u64(1, faces)
         out_cstr(1, " faces, ")
         out_u64(1, n as u64)
@@ -487,7 +487,7 @@ region text
         local hdr: *const fmt.FileHeader = data as *const fmt.FileHeader
         local str_ptr: *const u8 = ((data as usize) + (hdr.strings_off as usize)) as *const u8
 
-        out_cstr(1, "GFNT v")
+        out_cstr(1, "GLYF v")
         out_u64(1, hdr.version as u64)
         out_cstr(1, " pack: ")
         out_cstr(1, in_path)
@@ -678,7 +678,7 @@ region text
             return 1
         end
 
-        out_cstr(1, "Built system GFNT v2 pack -> ")
+        out_cstr(1, "Built system GLYF v2 pack -> ")
         out_cstr(1, out_path)
         out_cstr(1, " (5 faces, ")
         out_u64(1, mp.out_bytes)

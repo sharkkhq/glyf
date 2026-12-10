@@ -1,7 +1,7 @@
-// user/gfnt/core/sfnt.hydro — Freestanding Dual-Arch WOFF1 Unpacker & SFNT/TrueType/GPOS/kern Parser
-// Compiled by: ../kyogre/hydro compile -t portable -I . user/gfnt/core/sfnt.hydro -o user/gfnt/core/sfnt.asm
+// user/glyf/core/sfnt.hydro — Freestanding Dual-Arch WOFF1 Unpacker & SFNT/TrueType/GPOS/kern Parser
+// Compiled by: .kyogre-pinned/hydro compile -t portable -I . user/glyf/core/sfnt.hydro -o user/glyf/core/sfnt.asm
 
-import "user/gfnt/core/format.hydro" as fmt
+import "user/glyf/core/format.hydro" as fmt
 import "std/compress/deflate.asm" as deflate
 
 export const SFNT_MAGIC_TTF: u32   = 0x00010000
@@ -26,7 +26,7 @@ const TAG_GPOS: u32 = 0x47504F53 // "GPOS"
 const TAG_KERN: u32 = 0x6B65726E // "kern"
 const TAG_FVAR: u32 = 0x66766172 // "fvar"
 
-// Soft error code when a single glyph exceeds GFNT outline limits (64 contours / 512 points)
+// Soft error code when a single glyph exceeds GLYF outline limits (64 contours / 512 points)
 export const ERR_GLYPH_LIMIT: u64 = 100
 
 const MAX_COMPOUND_DEPTH: u32 = 16
@@ -634,7 +634,7 @@ region text
             end
         end
 
-        // Sanitize vertical metrics against GFNT invariants
+        // Sanitize vertical metrics against GLYF invariants
         if out.ascent <= 0 then
             out.ascent = (((out.upem as u32) * 819) >> 10) as i16 // ~0.8 * upem
         end
@@ -997,7 +997,7 @@ region text
             i += 1
         end
 
-        // Emit transformed contours (each contour must have >= 3 points for GFNT)
+        // Emit transformed contours (each contour must have >= 3 points for GLYF)
         local s0: u32 = 0
         c = 0
         while c < ncont do

@@ -1,17 +1,17 @@
-// user/gfnt/cli/gfnt_host.asm — Standalone Linux x86_64 Host CLI Executable (`build/gfnt-tool`)
-// Build: ../kyogre/kyogre build --target sysv_x64 -I . -o build/gfnt-tool user/gfnt/cli/gfnt_host.asm
+// user/glyf/cli/glyf_host.asm — Standalone Linux x86_64 Host CLI Executable (`build/glyf-tool`)
+// Build: .kyogre-pinned/kyogre build --target sysv_x64 -I . -o build/glyf-tool user/glyf/cli/glyf_host.asm
 
 org 0x400000
 
 import "std/abi/elf64.asm" as elf
 import "std/hash/crc32c.asm" as crc32c
 import "std/compress/deflate.asm" as deflate
-import "user/gfnt/core/format.asm" as fmt
-import "user/gfnt/core/cff.asm" as cff
-import "user/gfnt/core/sfnt.asm" as sfnt
-import "user/gfnt/core/convert.asm" as conv
-import "user/gfnt/cli/host_io.asm" as io
-import "user/gfnt/cli/cli_core.asm" as cli
+import "user/glyf/core/format.asm" as fmt
+import "user/glyf/core/cff.asm" as cff
+import "user/glyf/core/sfnt.asm" as sfnt
+import "user/glyf/core/convert.asm" as conv
+import "user/glyf/cli/host_io.asm" as io
+import "user/glyf/cli/cli_core.asm" as cli
 
 IN_CAP      = 64 * 1024 * 1024
 OUT_CAP     = 64 * 1024 * 1024

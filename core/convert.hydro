@@ -1,11 +1,11 @@
-// user/gfnt/core/convert.hydro — Freestanding Dual-Arch GFNT v2 Converter, Typographic Analyzer & Pack Merger
-// Supports: TrueType (.ttf), OpenType CFF (.otf), WOFF 1.0 (.woff) -> canonical verified GFNT v2 (.gfnt).
+// user/glyf/core/convert.hydro — Freestanding Dual-Arch GLYF v2 Converter, Typographic Analyzer & Pack Merger
+// Supports: TrueType (.ttf), OpenType CFF (.otf), WOFF 1.0 (.woff) -> canonical verified GLYF v2 (.glyf).
 // Zero libc, zero global mutable state, zero FP/SIMD (--no-simd).
-// Compiled by: ../kyogre/hydro compile -t portable -I . user/gfnt/core/convert.hydro -o user/gfnt/core/convert.asm
+// Compiled by: .kyogre-pinned/hydro compile -t portable -I . user/glyf/core/convert.hydro -o user/glyf/core/convert.asm
 
-import "user/gfnt/core/format.hydro" as fmt
-import "user/gfnt/core/sfnt.hydro" as sfnt
-import "user/gfnt/core/cff.hydro" as cff
+import "user/glyf/core/format.hydro" as fmt
+import "user/glyf/core/sfnt.hydro" as sfnt
+import "user/glyf/core/cff.hydro" as cff
 
 export const REP_ALL: u32       = 0
 export const REP_SYSTEM_UI: u32 = 1
@@ -643,7 +643,7 @@ region text
     end
 
     // ========================================================================
-    // Main Single-Font Converter: TTF / OTF CFF / WOFF1 -> GFNT v2
+    // Main Single-Font Converter: TTF / OTF CFF / WOFF1 -> GLYF v2
     // ========================================================================
 
     export function convert_font(params: *ConvertParams): u64
@@ -910,7 +910,7 @@ region text
             end
         end
 
-        // 6. Begin writing GFNT v2 container into params.dst
+        // 6. Begin writing GLYF v2 container into params.dst
         local dst: *u8 = params.dst
         local dcap: u64 = params.dst_cap
 
@@ -1323,8 +1323,8 @@ region text
         fde.flags = face_flags
 
         local hdr: *fmt.FileHeader = dst as *fmt.FileHeader
-        hdr.magic = fmt.GFNT_MAGIC
-        hdr.version = fmt.GFNT_VERSION
+        hdr.magic = fmt.GLYF_MAGIC
+        hdr.version = fmt.GLYF_VERSION
         hdr.face_count = 1
         hdr.flags = fmt.PACK_FLAG_HAS_CRC
         hdr.total_bytes = total_bytes as u32
@@ -1350,7 +1350,7 @@ region text
     end
 
     // ========================================================================
-    // Multi-Face Pack Merger (1..16 verified GFNT v2 packs -> 1 canonical pack)
+    // Multi-Face Pack Merger (1..16 verified GLYF v2 packs -> 1 canonical pack)
     // ========================================================================
 
     function find_or_append_string(
@@ -1539,8 +1539,8 @@ region text
 
         // 4. Write FileHeader, CRC32C & self-verify
         local hdr: *fmt.FileHeader = dst as *fmt.FileHeader
-        hdr.magic = fmt.GFNT_MAGIC
-        hdr.version = fmt.GFNT_VERSION
+        hdr.magic = fmt.GLYF_MAGIC
+        hdr.version = fmt.GLYF_VERSION
         hdr.face_count = total_faces as u16
         hdr.flags = fmt.PACK_FLAG_HAS_CRC
         hdr.total_bytes = cur as u32
@@ -1797,8 +1797,8 @@ region text
         end
 
         local hdr: *fmt.FileHeader = dst as *fmt.FileHeader
-        hdr.magic = fmt.GFNT_MAGIC
-        hdr.version = fmt.GFNT_VERSION
+        hdr.magic = fmt.GLYF_MAGIC
+        hdr.version = fmt.GLYF_VERSION
         hdr.face_count = 5
         hdr.flags = fmt.PACK_FLAG_HAS_CRC
         hdr.total_bytes = cur as u32

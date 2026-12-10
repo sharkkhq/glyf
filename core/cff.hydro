@@ -1,8 +1,8 @@
-// user/gfnt/core/cff.hydro — Freestanding Dual-Arch OpenType CFF (Type 2 CharString) Parser
-// Converts CFF cubic Bézier outlines into GFNT quadratic Bézier contours (pure integer, <= 0.5 fu error).
-// Compiled by: ../kyogre/hydro compile -t portable -I . user/gfnt/core/cff.hydro -o user/gfnt/core/cff.asm
+// user/glyf/core/cff.hydro — Freestanding Dual-Arch OpenType CFF (Type 2 CharString) Parser
+// Converts CFF cubic Bézier outlines into GLYF quadratic Bézier contours (pure integer, <= 0.5 fu error).
+// Compiled by: .kyogre-pinned/hydro compile -t portable -I . user/glyf/core/cff.hydro -o user/glyf/core/cff.asm
 
-import "user/gfnt/core/format.hydro" as fmt
+import "user/glyf/core/format.hydro" as fmt
 
 const CFF_MAX_STACK: u32      = 48
 const CFF_MAX_CALL_DEPTH: u32 = 16

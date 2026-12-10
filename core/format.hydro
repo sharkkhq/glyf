@@ -1,15 +1,15 @@
-// user/gfnt/core/format.hydro — GFNT v2 Authoritative Binary Format, Verifier & Query Helpers
-// Spec: docs/spec/16-gfnt-font-format.md
-// Compiled by: ../kyogre/hydro compile -t portable -I . user/gfnt/core/format.hydro -o user/gfnt/core/format.asm
+// user/glyf/core/format.hydro — GLYF v2 Authoritative Binary Format, Verifier & Query Helpers
+// Spec: docs/spec/16-glyf-font-format.md
+// Compiled by: .kyogre-pinned/hydro compile -t portable -I . user/glyf/core/format.hydro -o user/glyf/core/format.asm
 
 import "std/hash/crc32c.asm" as crc32c
 
 // ============================================================================
-// Normative GFNT v2 Constants
+// Normative GLYF v2 Constants
 // ============================================================================
 
-export const GFNT_MAGIC: u32        = 0x544E4647 // "GFNT" little-endian
-export const GFNT_VERSION: u16      = 2
+export const GLYF_MAGIC: u32        = 0x46594C47 // "GLYF" little-endian
+export const GLYF_VERSION: u16      = 2
 
 // FileHeader.flags
 export const PACK_FLAG_HAS_CRC: u32 = 1 << 0
@@ -733,11 +733,11 @@ region text
         end
 
         local magic: u32 = read_u32_le(data, 0)
-        if magic ~= GFNT_MAGIC then
+        if magic ~= GLYF_MAGIC then
             return ERR_BAD_MAGIC
         end
         local version: u16 = read_u16_le(data, 4)
-        if version ~= GFNT_VERSION then
+        if version ~= GLYF_VERSION then
             return ERR_BAD_VERSION
         end
         local face_count: u32 = read_u16_le(data, 6) as u32
