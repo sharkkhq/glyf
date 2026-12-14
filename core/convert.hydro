@@ -193,9 +193,9 @@ region text
             or cp == 0x2030 or cp == 0x2039 or cp == 0x203A then
             return true
         end
-        // Math / currency / Pantheon UI symbols matching mkfonts.py
-        if cp == 0x02B8 or cp == 0x03C0 or cp == 0x207B or cp == 0x2080 or cp == 0x2081
-            or cp == 0x20AC or cp == 0x2122 or cp == 0x2212 or cp == 0x221A
+        // Math / currency / Pantheon UI symbols matching mkfonts.py (includes Greek Omega Ω)
+        if cp == 0x02B8 or cp == 0x03A9 or cp == 0x03C0 or cp == 0x207B or cp == 0x2080 or cp == 0x2081
+            or cp == 0x20AC or cp == 0x2122 or cp == 0x2126 or cp == 0x2212 or cp == 0x221A
             or cp == 0x2318 or cp == 0x26A0 or cp == 0x2713 or cp == 0x2715
             or cp == 0x2717 or cp == 0x276E or cp == 0x276F then
             return true
