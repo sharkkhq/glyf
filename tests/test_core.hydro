@@ -53,24 +53,6 @@ region text
         io.write_fd(1, s, cstr_len(s))
     end
 
-    function divmod10(v: u64): (u64, u64)
-        local n: u64 = v
-        local q: u64 = 0
-        local r: u64 = 0
-        local i: u32 = 64
-        while i > 0 do
-            i -= 1
-            r = (r << 1) | ((n >> 63) & 1)
-            n = n << 1
-            q = q << 1
-            if r >= 10 then
-                r -= 10
-                q = q | 1
-            end
-        end
-        return q, r
-    end
-
     function print_u64(v: u64)
         local buf: [32]u8
         local pos: u64 = 32
@@ -80,7 +62,7 @@ region text
             buf[pos] = 48
         else
             while cur > 0 do
-                local q, r = divmod10(cur)
+                local q, r = divmod_u64(cur, 10)
                 pos -= 1
                 buf[pos] = (r + 48) as u8
                 cur = q
